@@ -7,7 +7,8 @@ from bs4 import BeautifulSoup
 import requests
 from urllib.parse import urljoin, urlparse
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, PageBreak)
-from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib import colors
 from io import BytesIO
 
 headers = {
@@ -211,10 +212,6 @@ client = OpenAI(base_url=GEMINI_BASE_URL, api_key=google_api_key)
 MODELS = [
     "gemini-2.5-flash",
     "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
-    "gemini-2.0-flash-lite",
-    "gemini-1.5-flash",
-    "gemini-1.5-pro"
 ]
 
 def call_gemini_with_fallback(messages):
@@ -222,10 +219,6 @@ def call_gemini_with_fallback(messages):
     models = [
         "gemini-2.5-flash",
         "gemini-2.5-flash-lite",
-        "gemini-2.0-flash",
-        "gemini-2.0-flash-lite",
-        "gemini-1.5-flash",
-        "gemini-1.5-pro"
     ]
 
     last_error = None
@@ -278,6 +271,20 @@ If information is unavailable, say:
 'This information was not found in the website.'
 
 Do not make assumptions.
+
+Output should look like a professional consulting report.
+
+Bad:
+- **AI Solutions:** Offers solutions...
+- **Outcome-Focused Approach:** ...
+
+Good:
+
+AI Solutions
+Offers solutions...
+
+Outcome-Focused Approach
+Emphasizes...
 """
 
 user_prompt_prefix = """
@@ -619,24 +626,99 @@ def create_pdf(summary, contact_info):
     doc = SimpleDocTemplate(buffer)
 
     styles = getSampleStyleSheet()
+    title_style = ParagraphStyle(
+    "CustomTitle",
+    parent=styles["Title"],
+    fontSize=24,
+    spaceAfter=20
+)
+
+    heading_style = ParagraphStyle(
+        "CustomHeading",
+        parent=styles["Heading1"],
+        fontSize=16,
+        spaceAfter=10
+    )
+
+    body_style = ParagraphStyle(
+        "CustomBody",
+        parent=styles["BodyText"],
+        leading=18
+    )
 
     story = []
 
     # Title
-    story.append(Paragraph("Website Intelligence Report", styles["Title"]))
+    story.append(Paragraph("Website Intelligence Report", title_style))
+    story.append(
+    Paragraph(
+        "AI Website Intelligence Agent",
+        title_style
+    )
+)
+
+    story.append(
+        Paragraph(
+            "Business Intelligence Report",
+            heading_style
+        )
+    )
+
+    story.append(
+        Paragraph(
+            f"Generated for: {url}",
+            body_style
+        )
+    )
     story.append(Spacer(1, 20))
 
     # Summary Section
     story.append(Paragraph("Analysis Report", styles["Heading1"]))
     story.append(Spacer(1, 10))
+    summary = re.sub(
+        r"\*\*(.*?)\*\*",
+        r"\1",
+        summary
+    )
+
+    summary = summary.replace("**", "")
     for line in summary.split("\n"):
 
-        if line.startswith("#"):
-            heading = line.replace("#", "").strip()
-            story.append(Paragraph(heading, styles["Heading2"]))
+        line = line.strip()
 
-        elif line.strip():
-            story.append(Paragraph(line, styles["BodyText"]))
+        if not line:
+            continue
+
+        if line.startswith("#"):
+
+            heading = line.replace("#", "").strip()
+
+            story.append(
+                Paragraph(
+                    heading,
+                    styles["Heading2"]
+                )
+            )
+
+        elif line.startswith("-"):
+
+            bullet = line.lstrip("-").strip()
+
+            story.append(
+                Paragraph(
+                    f"• {bullet}",
+                    styles["BodyText"]
+                )
+            )
+
+        else:
+
+            story.append(
+                Paragraph(
+                    line,
+                    styles["BodyText"]
+                )
+            )
     
     # Contact Information
     story.append(Spacer(1, 20))
@@ -674,7 +756,11 @@ def create_pdf(summary, contact_info):
 
 # Streamlit APP
 
-st.set_page_config(page_title="Website Analyzer", page_icon="🌐", layout="wide")
+st.set_page_config(
+    page_title="AI Website Intelligence Agent",
+    page_icon="🤖",
+    layout="wide"
+)
 
 st.markdown("""
 <style>
@@ -719,7 +805,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.markdown("""
-# 🌐 Website Intelligence Analyzer
+# 🤖 AI Website Intelligence Agent
 
 ### Transform any website into actionable business intelligence
 
@@ -784,8 +870,34 @@ if st.session_state.get("analysis_complete", False):
     phones = "\n".join(contact_info["phones"])
     socials = "\n".join(contact_info["social_links"])
 
+    clean_summary = summary
+
+    # remove bold
+    clean_summary = re.sub(
+        r"\*\*(.*?)\*\*",
+        r"\1",
+        clean_summary
+    )
+
+    # remove standalone markdown bullets
+    clean_summary = re.sub(
+        r"^\s*[\-\*]\s+",
+        "• ",
+        clean_summary,
+        flags=re.MULTILINE
+    )
+
+    # remove double bullets
+    clean_summary = clean_summary.replace(
+        "• *",
+        "•"
+    )
+
+    # remove remaining isolated stars
+    clean_summary = clean_summary.replace("*", "")
+
     full_report = f"""
-{summary}
+{clean_summary}
 
 ========================================
 
@@ -861,6 +973,7 @@ Social Links:
             "Who are the likely competitors?",
             "What growth opportunities exist?",
             "What business risks can be identified?",
+            "Give me SWAT Analysis for this website"
             "Summarize this company for an investor.",
             "What products and services generate revenue?"
         ]
@@ -934,5 +1047,4 @@ Social Links:
         else:
             st.warning("No social links found.")   
                 
-
-
+                
