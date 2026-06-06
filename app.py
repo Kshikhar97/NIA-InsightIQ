@@ -1651,22 +1651,27 @@ Social Links:
 
         # Corporate indicators
 
-        if trust_flags["leadership"]:
+        trust_flags = st.session_state.get(
+            "trust_flags",
+            {}
+        )
+
+        if trust_flags.get("leadership"):
             trust_signals.append(
                 "Leadership Information Available"
             )
 
-        if trust_flags["csr"]:
+        if trust_flags.get("csr"):
             trust_signals.append(
                 "CSR / Sustainability Information Available"
             )
 
-        if trust_flags["careers"]:
+        if trust_flags.get("careers"):
             trust_signals.append(
                 "Careers Page Available"
             )
 
-        if trust_flags["locations"]:
+        if trust_flags.get("locations"):
             trust_signals.append(
                 "Business Locations Available"
             )
