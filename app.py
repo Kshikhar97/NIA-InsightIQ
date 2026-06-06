@@ -10,6 +10,8 @@ from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, PageBreak)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 from io import BytesIO
+import whois
+from datetime import datetime, timezone
 
 headers = {
     "User-Agent": (
@@ -89,12 +91,11 @@ def fetch_website_and_product_pages(url: str):
 
     soup = BeautifulSoup(response.content, "html.parser")
 
-# Extract contact info
-    contact_info = extract_contact_info(soup)                          
+    # Extract contact info
+    contact_info = extract_contact_info(soup)
 
     title = soup.title.string if soup.title else "No Title Found"
 
-    # Homepage content  
     for tag in soup(["script", "style", "img", "input"]):
         tag.decompose()
 
@@ -104,21 +105,145 @@ def fetch_website_and_product_pages(url: str):
         else ""
     )
 
-    combined_content = f"HOME PAGE\n\n{title}\n\n{homepage_text}"
+    combined_content = (
+        f"HOME PAGE\n\n{title}\n\n{homepage_text}"
+    )
+
+    # Trust Signals
+
+    trust_flags = {
+        "about": False,
+        "contact": False,
+        "privacy": False,
+        "terms": False,
+        "csr": False,
+        "careers": False,
+        "leadership": False,
+        "locations": False
+    }
 
     # Extract internal links
-    relevant_links = []
+
+    business_links = []
+    trust_links = []
 
     for a in soup.find_all("a", href=True):
 
         full_url = urljoin(url, a["href"])
 
-        # Only crawl same domain
+        # Only same domain
         if urlparse(full_url).netloc != urlparse(url).netloc:
             continue
 
         lower_url = full_url.lower()
+        link_text = a.get_text(strip=True).lower()
 
+        # Trust Detection
+
+        if "about" in lower_url or "about" in link_text:
+            trust_flags["about"] = True
+
+        if "contact" in lower_url or "contact" in link_text:
+            trust_flags["contact"] = True
+
+        privacy_keywords = [
+            "privacy",
+            "cookie",
+            "cookies"
+        ]
+
+        if any(
+            k in lower_url
+            for k in privacy_keywords
+        ) or any(
+            k in link_text
+            for k in privacy_keywords
+        ):
+            trust_flags["privacy"] = True
+
+        terms_keywords = [
+            "terms",
+            "legal",
+            "conditions",
+            "agreement",
+            "disclaimer",
+            "policy"
+        ]
+
+        if any(
+            k in lower_url
+            for k in terms_keywords
+        ) or any(
+            k in link_text
+            for k in terms_keywords
+        ):
+            trust_flags["terms"] = True
+
+        csr_keywords = [
+            "csr",
+            "corporate social responsibility",
+            "sustainability",
+            "esg"
+        ]
+
+        if any(
+            k in lower_url
+            for k in csr_keywords
+        ) or any(
+            k in link_text
+            for k in csr_keywords
+        ):
+            trust_flags["csr"] = True
+
+        leadership_keywords = [
+            "leadership",
+            "management",
+            "executive",
+            "board"
+        ]
+
+        if any(
+            k in lower_url
+            for k in leadership_keywords
+        ) or any(
+            k in link_text
+            for k in leadership_keywords
+        ):
+            trust_flags["leadership"] = True
+
+        careers_keywords = [
+            "career",
+            "careers",
+            "jobs",
+            "join us"
+        ]
+
+        if any(
+            k in lower_url
+            for k in careers_keywords
+        ) or any(
+            k in link_text
+            for k in careers_keywords
+        ):
+            trust_flags["careers"] = True
+
+        location_keywords = [
+            "location",
+            "locations",
+            "offices",
+            "global presence"
+        ]
+
+        if any(
+            k in lower_url
+            for k in location_keywords
+        ) or any(
+            k in link_text
+            for k in location_keywords
+        ):
+            trust_flags["locations"] = True   
+
+        # Business pages
         if any(keyword in lower_url for keyword in [
             "product",
             "products",
@@ -127,13 +252,42 @@ def fetch_website_and_product_pages(url: str):
             "solution",
             "solutions"
         ]):
-            relevant_links.append(full_url)
+            business_links.append(full_url)
 
-    # Remove duplicates
-    relevant_links = list(set(relevant_links))
+        # Trust pages
+        if any(keyword in lower_url for keyword in [
+            "about",
+            "contact",
+            "privacy",
+            "terms",
+            "legal",
+            "policy",
+            "leadership",
+            "company",
+            "locations",
+            "careers",
+            "jobs",
+            "staffing",
+            "consulting",
+            "technology",
+            "solutions"
+        ]):
+            trust_links.append(full_url)
 
-    # Limit pages to avoid huge prompts
-    relevant_links = relevant_links[:5]
+    # Combine both
+    relevant_links = list(
+        set(
+            business_links +
+            trust_links
+        )
+    )
+
+    print("Relevant Links:")
+    for link in relevant_links:
+        print(link)
+
+    # Limit pages
+    relevant_links = relevant_links[:20]
 
     # Scrape product/service pages
     for link in relevant_links:
@@ -200,8 +354,13 @@ def fetch_website_and_product_pages(url: str):
     ==================================================
 
     """ + combined_content
-
-    return combined_content[:15000], contact_info
+    
+    print("Trust Flags:", trust_flags)
+    return (
+    combined_content[:15000],
+    contact_info,
+    trust_flags
+)
             
 
 # To get the API key
@@ -448,9 +607,36 @@ If information is unavailable write:
 Not Found.
 """
 
+risk_assessment_prompt = """
+You are a senior business risk analyst.
+
+Using the business knowledge pack and trust signals,
+evaluate the website.
+
+Return ONLY these sections:
+
+# Executive Assessment
+
+Provide a concise professional assessment.
+
+# Strengths
+
+List the strongest trust indicators.
+
+# Concerns
+
+List any concerns or missing signals.
+
+# Recommendation
+
+Provide a final recommendation regarding
+the credibility of the website.
+"""
+
 # summarize the content
 def summarize(url: str) -> str:
-    website, contact_info = fetch_website_and_product_pages(url)
+    website, contact_info, trust_flags = \
+        fetch_website_and_product_pages(url)
     response = call_gemini_with_fallback([
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt_prefix + "\n\nEXTRACTED CONTACT INFO:\n" +
@@ -460,9 +646,9 @@ def summarize(url: str) -> str:
                 
             ])
     
-    return (response.choices[0].message.content, contact_info, website)
+    return (response.choices[0].message.content, contact_info, website,  trust_flags)
 
-
+# For creating a knowledge pack
 def generate_knowledge_pack(website_content):
 
     response = call_gemini_with_fallback([
@@ -556,6 +742,7 @@ def chat_with_website(question):
 
     return advanced_reasoning(question)
 
+# For chatbot Q/A
 def advanced_reasoning(question):
 
     try:
@@ -752,10 +939,328 @@ def create_pdf(summary, contact_info):
 
     return buffer
 
+# For Risk Assessment
+def get_domain_info(url):
+
+    try:
+
+        domain = urlparse(url).netloc.replace(
+            "www.",
+            ""
+        )
+        print("Domain:", domain)
+        domain_info = whois.whois(domain)
+        print("DOMAIN INFO:", domain_info)
+
+        creation_date = domain_info.creation_date
+        print("Creation Date:", domain_info.creation_date)
+
+        if isinstance(creation_date, list):
+            creation_date = creation_date[0]
+
+        if not creation_date:
+            return None
+
+        age_years = round(
+            (
+                datetime.now(timezone.utc) -
+                creation_date
+            ).days / 365,
+            1
+        )
+        print(
+        "DOMAIN INFO RETURNING:",
+        {
+            "registration_date":
+            creation_date.strftime("%d %B %Y"),
+
+            "age_years":
+            age_years
+        })
+
+        expiration_date = domain_info.expiration_date
+
+        if isinstance(expiration_date, list):
+            expiration_date = expiration_date[0]
+
+        return {
+
+            "registration_date":
+                creation_date.strftime(
+                    "%d %B %Y"
+                ),
+
+            "age_years":
+                age_years,
+
+            "registrar":
+                domain_info.registrar,
+
+            "expiration_date":
+                expiration_date.strftime(
+                    "%d %B %Y"
+                )
+                if expiration_date
+                else "Unknown"
+        }
+
+    except Exception:
+
+        return None
+    
+def calculate_trust_score(
+    url,
+    website_content,
+    contact_info,
+    trust_flags
+):
+
+    score = 0
+
+    positives = []
+    risks = []
+
+    # HTTPS
+    if url.startswith("https://"):
+
+        score += 10
+
+        positives.append(
+            "HTTPS Enabled"
+        )
+
+    else:
+
+        risks.append(
+            "Website does not use HTTPS"
+        )
+
+    # Email
+    if contact_info["emails"]:
+
+        score += 10
+
+        positives.append(
+            "Business Email Found"
+        )
+
+    else:
+
+        risks.append(
+            "No Email Found"
+        )
+
+    # Phone
+    if contact_info["phones"]:
+
+        score += 10
+
+        positives.append(
+            "Phone Number Found"
+        )
+
+    else:
+
+        risks.append(
+            "No Phone Number Found"
+        )
+
+    # Social Media
+    if contact_info["social_links"]:
+
+        score += 5
+
+        positives.append(
+            "Social Media Presence Found"
+        )
+
+    else:
+
+        risks.append(
+            "No Social Media Presence"
+        )
+
+    content = website_content.lower()
+
+    # About
+    if trust_flags["about"]:
+
+        score += 10
+
+        positives.append(
+            "About Information Available"
+        )
+
+    else:
+
+        risks.append(
+            "No About Information Detected"
+        )
+
+    # Privacy
+    if trust_flags["privacy"]:
+
+        score += 10
+
+        positives.append(
+            "Privacy Policy Found"
+        )
+
+    else:
+
+        risks.append(
+            "Privacy Policy Missing"
+        )
+
+    # Terms
+    if trust_flags["terms"]:
+
+        score += 10
+
+        positives.append(
+            "Terms & Conditions Found"
+        )
+
+    else:
+
+        risks.append(
+            "Terms & Conditions Missing"
+        )
+
+    # Contact
+    if trust_flags["contact"]:
+
+        score += 10
+
+        positives.append(
+            "Contact Information Page Found"
+        )
+
+    else:
+
+        risks.append(
+            "Contact Page Missing"
+        )
+
+    # CSR
+
+    if trust_flags["csr"]:
+
+        score += 3
+
+        positives.append(
+            "Corporate Responsibility Information Found"
+        )
+
+    # Leadership
+
+    if trust_flags["leadership"]:
+
+        score += 5
+
+        positives.append(
+            "Leadership Information Available"
+        )
+
+    # Careers
+
+    if trust_flags["careers"]:
+
+        score += 3
+
+        positives.append(
+            "Careers Page Available"
+        )
+
+    # Locations
+
+    if trust_flags["locations"]:
+
+        score += 4
+
+        positives.append(
+            "Physical Locations Available"
+        )    
+
+    # Domain Info
+    domain_info = get_domain_info(url)
+
+    if domain_info:
+
+        age = domain_info["age_years"]
+
+        if age >= 10:
+
+            score += 25
+
+        elif age >= 5:
+
+            score += 20
+
+        elif age >= 2:
+
+            score += 10
+
+        else:
+
+            score += 5
+
+            risks.append(
+                f"Recently Registered Domain ({age} years)"
+            )
+
+        positives.append(
+            f"Domain Registered On "
+            f"{domain_info['registration_date']} "
+            f"({age} years old)"
+        )
+
+    else:
+
+        risks.append(
+            "Domain Registration Data Unavailable"
+        )
+
+    return {
+        "score": min(score, 100),
+        "positives": positives,
+        "risks": risks,
+        "domain_info": domain_info
+    }
+
+
+# For AI-based Risk Assessment
+def generate_risk_assessment(
+    summary,
+    trust_data,
+    website_content
+):
+
+    response = call_gemini_with_fallback([
+
+        {
+            "role": "system",
+            "content":
+            "You are a professional cyber risk analyst."
+        },
+
+        {
+            "role": "user",
+            "content":
+            risk_assessment_prompt
+            + "\n\nSUMMARY:\n"
+            + summary
+            + "\n\nTRUST DATA:\n"
+            + str(trust_data)
+            + "\n\nWEBSITE CONTENT:\n"
+            + website_content[:8000]
+        }
+    ])
+
+    return response.choices[0].message.content
 
 
 # Streamlit APP
-
 st.set_page_config(
     page_title="AI Website Intelligence Agent",
     page_icon="🤖",
@@ -830,9 +1335,30 @@ if st.button("🔍 Analyze Website"):
 
             try:
 
-                summary, contact_info, website_content = summarize(url)
+                summary, contact_info, website_content, trust_flags = summarize(url)
+
+                st.session_state["trust_flags"] = trust_flags
+
+                trust_data = calculate_trust_score(
+                url,
+                website_content,
+                contact_info,
+                trust_flags
+                )
+
+                st.session_state["trust_data"] = trust_data
 
                 knowledge_pack = generate_knowledge_pack(website_content)
+
+                risk_assessment = generate_risk_assessment(
+                    summary,
+                    trust_data,
+                    website_content
+                )
+
+                st.session_state[
+                    "risk_assessment"
+                ] = risk_assessment
 
                 st.session_state["raw_website_content"] = website_content
 
@@ -915,45 +1441,13 @@ Social Links:
 
     pdf_file = create_pdf(summary, contact_info)
 
-    # Dashboard Metrics
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        st.info("🏢 Industry Detection")
-
-    with col2:
-        st.info("📞 Contact Extraction")
-
-    with col3:
-        st.info("📄 AI Reports")
-
     st.divider()
 
-    # Download Buttons
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.download_button(
-            label="📥 Download TXT Report",
-            data=full_report,
-            file_name="website_analysis.txt",
-            mime="text/plain"
-        )
-
-    with col2:
-        st.download_button(
-            label="📄 Download PDF Report",
-            data=pdf_file,
-            file_name="website_analysis.pdf",
-            mime="application/pdf"
-        )
-
-    st.divider()
-
-    tab1, tab2 = st.tabs(
+    tab1, tab2, tab3 = st.tabs(
         [
             "📊 Analysis Report",
-            "📞 Contact Information"
+            "📞 Contact Information",
+            "🛡️ AI Risk Assessment"
         ]
     )
 
@@ -962,6 +1456,25 @@ Social Links:
     # =====================
 
     with tab1:
+
+           # Download Buttons
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.download_button(
+                label="📥 Download TXT Report",
+                data=full_report,
+                file_name="website_analysis.txt",
+                mime="text/plain"
+            )
+
+        with col2:
+            st.download_button(
+                label="📄 Download PDF Report",
+                data=pdf_file,
+                file_name="website_analysis.pdf",
+                mime="application/pdf"
+            )
 
         st.markdown(summary)
 
@@ -973,7 +1486,7 @@ Social Links:
             "Who are the likely competitors?",
             "What growth opportunities exist?",
             "What business risks can be identified?",
-            "Give me SWAT Analysis for this website"
+            "Give me SWOT Analysis for this website",
             "Summarize this company for an investor.",
             "What products and services generate revenue?"
         ]
@@ -1045,6 +1558,168 @@ Social Links:
             for link in contact_info["social_links"]:
                 st.markdown(f"- [{link}]({link})")
         else:
-            st.warning("No social links found.")   
-                
-                
+            st.warning("No social links found.")  
+
+    # =====================
+    # TAB 3
+    # ===================== 
+    with tab3:
+
+        trust = st.session_state["trust_data"]
+
+        score = trust["score"]
+
+        st.subheader(
+            "🛡️ Website Trust Analysis"
+        )
+
+        st.progress(score / 100)
+
+        st.metric(
+            "Trust Score",
+            f"{score}/100"
+        )
+
+        # Trust Status
+
+        if score >= 80:
+
+            st.success(
+                "Highly Trustworthy"
+            )
+
+        elif score >= 60:
+
+            st.warning(
+                "Moderately Trustworthy"
+            )
+
+        else:
+
+            st.error(
+                "Exercise Caution"
+            )
+
+        st.divider()
+
+        # Domain Information
+
+        if trust["domain_info"]:
+
+            st.subheader(
+                "🌍 Domain Information"
+            )
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+
+                st.metric(
+                    "Domain Age",
+                    f"{trust['domain_info']['age_years']} Years"
+                )
+
+                st.metric(
+                    "Registered On",
+                    trust["domain_info"]["registration_date"]
+                )
+
+            with col2:
+
+                st.metric(
+                    "Expires On",
+                    trust["domain_info"]["expiration_date"]
+                )
+
+                st.metric(
+                    "Registrar",
+                    trust["domain_info"]["registrar"]
+                )
+
+        st.divider()
+
+        st.subheader(
+            "✅ Trust Signals"
+        )
+
+        trust_signals = []
+
+        # Existing positives
+        trust_signals.extend(
+            trust["positives"]
+        )
+
+        # Corporate indicators
+
+        if trust_flags["leadership"]:
+            trust_signals.append(
+                "Leadership Information Available"
+            )
+
+        if trust_flags["csr"]:
+            trust_signals.append(
+                "CSR / Sustainability Information Available"
+            )
+
+        if trust_flags["careers"]:
+            trust_signals.append(
+                "Careers Page Available"
+            )
+
+        if trust_flags["locations"]:
+            trust_signals.append(
+                "Business Locations Available"
+            )
+
+        for item in trust_signals:
+
+            st.success(
+                f"✓ {item}"
+            )
+
+        st.divider()
+
+        st.subheader("⚠ Potential Risks")
+
+        if trust["risks"]:
+
+            for item in trust["risks"]:
+                st.warning(f"⚠ {item}")
+
+        else:
+
+            st.success(
+                "✓ No significant risk indicators detected."
+            )          
+             
+        st.divider()
+
+        st.subheader(
+            "🚨 AI Risk Assessment"
+        )
+
+        score = trust["score"]
+        print("TRUST SCORE: ", score)
+
+        if score >= 80:
+
+            st.success(
+                "🟢 Low Risk Website"
+            )
+
+        elif score >= 60:
+
+            st.warning(
+                "🟡 Medium Risk Website"
+            )
+
+        else:
+
+            st.error(
+                "🔴 High Risk Website"
+            )
+        
+        risk_text = st.session_state[
+        "risk_assessment"]
+
+        st.markdown(risk_text)
