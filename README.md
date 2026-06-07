@@ -130,26 +130,6 @@ Download:
 
 ---
 
-## 📸 Screenshots
-
-### Website Analysis
-
-(Add Screenshot)
-
-### Risk Assessment
-
-(Add Screenshot)
-
-### Competitor Analysis
-
-(Add Screenshot)
-
-### Intelligence Assistant
-
-(Add Screenshot)
-
----
-
 ## 🔍 Example Workflow
 
 1. Enter a website URL
