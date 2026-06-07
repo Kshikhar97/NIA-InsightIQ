@@ -1,90 +1,208 @@
-# AI Website Intelligence Agent
+# 🤖 AI Website Intelligence Agent
 
-An AI-powered business intelligence platform that converts websites into actionable insights.
+Transform any website into actionable business intelligence.
 
-The system crawls website content, extracts business information, identifies products and services, generates strategic intelligence reports, and enables users to interact with website knowledge through natural language conversations.
+AI Website Intelligence Agent analyzes company websites, extracts key business information, evaluates trustworthiness, discovers competitors, performs market comparisons, and provides an interactive intelligence assistant for deeper exploration.
 
-## Features
+---
+
+## 🚀 Features
+
+### 📊 Website Intelligence Analysis
+
+Generate a structured business report from any website:
+
+* Website Type Detection
+* Industry Identification
+* Business Purpose Analysis
+* Target Audience Identification
+* Products & Services Extraction
+* Key Features & Differentiators
+* Business Insights
+* Executive Summary
+
+---
+
+### 📞 Contact Intelligence
+
+Automatically extract:
+
+* Business Emails
+* Phone Numbers
+* Social Media Profiles
+* Contact Pages
+
+No manual research required.
+
+---
+
+### 🛡️ Trust & Risk Assessment
+
+Evaluate website credibility using:
+
+* HTTPS Verification
+* Domain Age Analysis
+* WHOIS Information
+* Contact Availability
+* Privacy Policy Detection
+* Terms & Conditions Detection
+* About Us Presence
+* Leadership Information
+* Careers & Locations Pages
+
+Outputs:
+
+* Trust Score (0–100)
+* Trust Signals
+* Potential Risks
+* AI-Powered Risk Assessment
+
+---
+
+### 🏆 Competitor Intelligence
+
+Discover and analyze competitors automatically.
+
+Features:
+
+* AI Competitor Discovery
+* Competitor Selection
+* Market Comparison
+* Competitive Advantages
+* Weakness Analysis
+* Market Positioning
+* Best Overall Competitor Recommendation
+
+---
+
+### 🤖 Smart Intelligence Assistant
+
+Interactive AI assistant capable of answering questions about:
+
+* Leadership
+* Products & Services
+* Customers
+* Competitors
+* Growth Opportunities
+* SWOT Analysis
+* Business Model
+* Industry
+* Investor Summary
+* Risks & Trustworthiness
+
+Maintains conversation history for continuous exploration.
+
+---
+
+### 📄 Export Reports
+
+Download:
+
+* TXT Reports
+* Professional PDF Reports
+
+---
+
+## 🏗️ Tech Stack
+
+### Frontend
+
+* Streamlit
+
+### AI Models
+
+* Google Gemini 2.5 Flash
+* Google Gemini 2.5 Flash Lite
+
+### Data Extraction
+
+* BeautifulSoup4
+* Requests
+
+### Business Intelligence
+
+* WHOIS Domain Analysis
+* Custom Trust Scoring Engine
+
+### Reporting
+
+* ReportLab PDF Generation
+
+---
+
+## 📸 Screenshots
 
 ### Website Analysis
 
-* Industry identification
-* Website classification
-* Business purpose analysis
-* Target audience detection
-* Product and service discovery
-* Navigation insights
-* Executive summaries
+(Add Screenshot)
 
-### Contact Intelligence
+### Risk Assessment
 
-* Email extraction
-* Phone number extraction
-* Social media discovery
+(Add Screenshot)
 
-### AI Knowledge Pack
+### Competitor Analysis
 
-The application generates a structured business knowledge pack containing:
+(Add Screenshot)
 
-* Company Overview
-* Industry Analysis
-* Business Model
-* Products & Services
-* Value Proposition
-* Target Customers
-* Competitors
-* Growth Opportunities
-* Risks
-* SWOT Analysis
-* Investor Summary
+### Intelligence Assistant
 
-### Conversational Intelligence
+(Add Screenshot)
 
-Users can ask questions about analyzed websites using natural language.
+---
 
-Examples:
+## 🔍 Example Workflow
 
-* Who are the likely competitors?
-* What growth opportunities exist?
-* What products generate revenue?
-* What risks can be identified?
-* Summarize this company for an investor.
+1. Enter a website URL
+2. Generate Website Intelligence Report
+3. Review Contact Information
+4. Generate Risk Assessment
+5. Discover Competitors
+6. Run Competitive Analysis
+7. Ask Questions to the Intelligence Assistant
+8. Export Results as PDF or TXT
 
-### Export Capabilities
+---
 
-* PDF Reports
-* Text Reports
+## 💡 Use Cases
 
-## Technology Stack
+### Sales Teams
 
-* Python
-* Streamlit
-* Google Gemini
-* OpenAI-Compatible Gemini API
-* BeautifulSoup4
-* Requests
-* ReportLab
+Understand prospects before meetings.
 
-## Architecture
+### Investors
 
-Website URL
-→ Intelligent Crawling
-→ Content Extraction
-→ Contact Discovery
-→ AI Analysis
-→ Knowledge Pack Generation
-→ Conversational Intelligence
-→ Report Export
+Perform quick company due diligence.
+
+### Market Researchers
+
+Analyze competitors and industry positioning.
+
+### Consultants
+
+Generate business intelligence reports faster.
+
+### Entrepreneurs
+
+Evaluate partners, vendors, and competitors.
+
+---
 
 ## Future Enhancements
 
-* Multi-Website Comparative Analysis
-* Competitor Benchmarking
-* Lead Qualification Scoring
-* Company Research Agent
-* Market Intelligence Dashboard
-* RAG-based Knowledge Retrieval
+* Multi-Company Intelligence Chat
+* Historical Report Comparison
+* Dashboard Analytics
+* Saved Projects & Workspace
+* Industry Benchmarking
+* Executive Presentation Export
 
-## Disclaimer
+---
 
-This project is intended for educational, research, and hackathon purposes. Results depend on the quality and availability of website content.
+## Author
+
+Kumar Shikhar
+
+Built as an AI-powered Business Intelligence and Market Research Platform using Streamlit, Gemini, BeautifulSoup, and Python.
+
+---
+
