@@ -12,6 +12,7 @@ from reportlab.lib import colors
 from io import BytesIO
 import whois
 from datetime import datetime, timezone
+import json
 
 headers = {
     "User-Agent": (
@@ -287,7 +288,7 @@ def fetch_website_and_product_pages(url: str):
         print(link)
 
     # Limit pages
-    relevant_links = relevant_links[:20]
+    relevant_links = relevant_links[:10]
 
     # Scrape product/service pages
     for link in relevant_links:
@@ -418,32 +419,6 @@ You are an expert business analyst.
 Analyze website content and provide a structured report.
 
 If information is not available, write 'Not Found'.
-"""
-
-chat_system_prompt = """
-You are an AI business analyst.
-
-Answer questions ONLY using the website content provided.
-
-If information is unavailable, say:
-
-'This information was not found in the website.'
-
-Do not make assumptions.
-
-Output should look like a professional consulting report.
-
-Bad:
-- **AI Solutions:** Offers solutions...
-- **Outcome-Focused Approach:** ...
-
-Good:
-
-AI Solutions
-Offers solutions...
-
-Outcome-Focused Approach
-Emphasizes...
 """
 
 user_prompt_prefix = """
@@ -607,6 +582,26 @@ If information is unavailable write:
 Not Found.
 """
 
+competitor_prompt = """
+Identify the top 5 direct competitors.
+
+Return ONLY valid JSON.
+
+Format:
+
+[
+  {
+    "name":"Company Name",
+    "website":"https://website.com",
+    "reason":"short explanation"
+  }
+]
+
+Do not return markdown.
+Do not return explanations.
+Only JSON.
+"""
+
 risk_assessment_prompt = """
 You are a senior business risk analyst.
 
@@ -632,6 +627,27 @@ List any concerns or missing signals.
 Provide a final recommendation regarding
 the credibility of the website.
 """
+
+comparison_prompt = """
+Compare these companies.
+
+Return:
+
+# Executive Summary
+
+# Market Position
+
+# Competitive Advantages
+
+# Weaknesses
+
+# Trust Comparison
+
+# Best Overall
+
+# Recommendation
+"""
+
 
 # summarize the content
 def summarize(url: str) -> str:
@@ -668,6 +684,334 @@ def generate_knowledge_pack(website_content):
 
     return response.choices[0].message.content
 
+
+
+
+# For Competitor Selection
+def discover_competitors(knowledge_pack):
+
+    response = call_gemini_with_fallback([
+
+        {
+            "role": "system",
+            "content":
+            "You are a market intelligence analyst."
+        },
+
+        {
+            "role": "user",
+            "content":
+            competitor_prompt
+            + "\n\n"
+            + knowledge_pack
+        }
+    ])
+
+    result = response.choices[0].message.content
+
+    print("RAW COMPETITOR RESPONSE:")
+    print(result)
+
+    try:
+
+        competitors = json.loads(result)
+
+        return competitors
+
+    except Exception as e:
+
+        print("JSON ERROR:", e)
+
+        return []
+
+
+# For Competitor Analysis
+def analyze_competitor(url):
+
+    try:
+
+        summary, contact_info, website_content, trust_flags = summarize(url)
+
+        trust_data = calculate_trust_score(
+            url,
+            website_content,
+            contact_info,
+            trust_flags
+        )
+
+        return {
+            "url": url,
+            "summary": summary,
+            "trust_score": trust_data["score"],
+            "domain_info": trust_data["domain_info"]
+        }
+
+    except Exception as e:
+
+        return {
+            "url": url,
+            "error": str(e)
+        }
+
+
+# Generating compartive analysis
+def generate_competitive_analysis(
+    company_data
+):
+
+    response = call_gemini_with_fallback([
+
+        {
+            "role": "system",
+            "content":
+            "You are a competitive intelligence analyst."
+        },
+
+        {
+            "role": "user",
+            "content":
+            comparison_prompt
+            + "\n\n"
+            + str(company_data)
+        }
+    ])
+
+    return response.choices[0].message.content
+
+
+def intelligence_chat(question):
+
+    question_lower = question.lower()
+
+    knowledge_pack = st.session_state.get(
+        "knowledge_pack",
+        ""
+    )
+
+    # =====================
+    # KNOWLEDGE PACK LOOKUPS
+    # =====================
+
+    mappings = {
+
+        "ceo": "Leadership",
+        "leadership": "Leadership",
+
+        "founder": "Leadership",
+
+        "headquarters": "Headquarters",
+        "hq": "Headquarters",
+
+        "founded": "Founded Year",
+
+        "customer": "Target Customers",
+        "customers": "Target Customers",
+
+        "product": "Products and Services",
+        "products": "Products and Services",
+
+        "service": "Products and Services",
+        "services": "Products and Services",
+
+        "competitor": "Competitors",
+        "competitors": "Competitors",
+
+        "growth": "Growth Opportunities",
+
+        "swot": "SWOT Analysis",
+
+        "investor": "Investor Summary",
+
+        "value proposition": "Value Proposition",
+
+        "business model": "Business Model",
+
+        "industry": "Industry",
+
+        "faq": "Frequently Asked Questions"
+    }
+
+    for keyword, section in mappings.items():
+
+        if keyword in question_lower:
+
+            answer = extract_section(
+                knowledge_pack,
+                section
+            )
+
+            return add_suggestions(
+                answer,
+                question_lower
+            )
+
+    # =====================
+    # RISK LOOKUPS
+    # =====================
+
+    if (
+        "risk" in question_lower
+        or "trust" in question_lower
+        or "credible" in question_lower
+    ):
+
+        if (
+            "risk_assessment"
+            in st.session_state
+        ):
+
+            return add_suggestions(
+                st.session_state[
+                    "risk_assessment"
+                ],
+                question_lower
+            )
+
+        return """
+Risk Assessment has not been generated yet.
+
+Generate Risk Assessment to discover:
+
+• Trust signals
+• Potential concerns
+• Website credibility
+• Business risks
+• Recommendation
+"""
+
+    # =====================
+    # COMPETITOR LOOKUPS
+    # =====================
+
+    if (
+        "compare" in question_lower
+        or "best competitor" in question_lower
+        or "market position" in question_lower
+    ):
+
+        if (
+            "comparison_report"
+            in st.session_state
+        ):
+
+            return add_suggestions(
+                st.session_state[
+                    "comparison_report"
+                ],
+                question_lower
+            )
+
+        return """
+Competitor Analysis has not been generated yet.
+
+Generate Competitor Analysis to discover:
+
+• Market position
+• Competitive advantages
+• Competitor strengths
+• Competitor weaknesses
+• Best overall competitor
+"""
+
+    # =====================
+    # FALLBACK TO GEMINI
+    # =====================
+
+    return advanced_reasoning(
+        question
+    )
+
+
+def add_suggestions(
+    answer,
+    question
+):
+
+    suggestions = []
+
+    if "competitor" in question:
+
+        suggestions = [
+
+            "Generate SWOT Analysis",
+
+            "Summarize for an Investor",
+
+            "What are the biggest growth opportunities?",
+
+            "What are the major business risks?",
+
+            "Who are the strongest competitors?"
+        ]
+
+    elif "product" in question:
+
+        suggestions = [
+
+            "Who are the customers?",
+
+            "What industries are served?",
+
+            "What competitive advantages exist?"
+        ]
+
+    elif "growth" in question:
+
+        suggestions = [
+
+            "Who are the competitors?",
+
+            "What business risks exist?",
+
+            "What is the market position?"
+        ]
+
+    else:
+
+        suggestions = [
+        "Generate SWOT Analysis",
+
+        "Summarize for an Investor",
+
+        "What are the biggest growth opportunities?",
+
+        "What are the major business risks?"
+
+        ]
+
+    answer += "\n\n---\n\n"
+
+    answer += "### Suggested Questions\n\n"
+
+    for item in suggestions:
+
+        answer += f"• {item}\n"
+
+    answer += "\n"
+
+    if (
+        "risk_assessment"
+        not in st.session_state
+    ):
+
+        answer += (
+            "\n💡 Generate Risk Assessment "
+            "for trust, credibility and risk insights.\n"
+        )
+
+    if (
+        "comparison_report"
+        not in st.session_state
+    ):
+
+        answer += (
+            "\n💡 Generate Competitor Analysis "
+            "for market position and competitor comparison.\n"
+        )
+
+    return answer
+
+
 # For chatbot
 def extract_section(text, heading):
 
@@ -684,63 +1028,7 @@ def extract_section(text, heading):
 
     return "Information not available."
 
-def chat_with_website(question):
 
-    knowledge_pack = st.session_state["knowledge_pack"]
-
-    lower_q = question.lower()
-
-    if "competitor" in lower_q:
-        return extract_section(
-            knowledge_pack,
-            "Competitors"
-        )
-
-    if "risk" in lower_q:
-        return extract_section(
-            knowledge_pack,
-            "Risks"
-        )
-
-    if "growth" in lower_q:
-        return extract_section(
-            knowledge_pack,
-            "Growth Opportunities"
-        )
-
-    if "swot" in lower_q:
-        return extract_section(
-            knowledge_pack,
-            "SWOT Analysis"
-        )
-
-    lower_q = question.lower()
-
-    if "founded" in lower_q:
-        return extract_section(
-            knowledge_pack,
-            "Founded Year"
-        )
-
-    if "headquarters" in lower_q:
-        return extract_section(
-            knowledge_pack,
-            "Headquarters"
-        )
-
-    if "ceo" in lower_q:
-        return extract_section(
-            knowledge_pack,
-            "Leadership"
-        )
-
-    if "leadership" in lower_q:
-        return extract_section(
-            knowledge_pack,
-            "Leadership"
-        )
-
-    return advanced_reasoning(question)
 
 # For chatbot Q/A
 def advanced_reasoning(question):
@@ -806,7 +1094,8 @@ Please wait and try again later.
         return f"Error: {str(e)}"
 
 # Function to generate pdf report
-def create_pdf(summary, contact_info):
+def create_pdf(summary, contact_info, url):
+
 
     buffer = BytesIO()
 
@@ -1322,7 +1611,26 @@ st.write("Enter a website URL to generate an AI-powered intelligence report.")
 url = st.text_input("Enter Website URL")
 
 # Analyze Button
-if st.button("🔍 Analyze Website"):
+if st.button(" Analyze Website"):
+
+    st.session_state.pop("risk_generated", None)
+    st.session_state.pop("analysis_complete", None)
+    st.session_state.pop("summary", None)
+    st.session_state.pop("contact_info", None)
+    st.session_state.pop("knowledge_pack", None)
+    st.session_state.pop("raw_website_content", None)
+    st.session_state.pop("trust_data", None)
+    st.session_state.pop("risk_assessment", None)
+    st.session_state.pop("competitors", None)
+    st.session_state.pop("competitors_generated", None)
+    st.session_state.pop("selected_competitors", None)
+    st.session_state.pop("comparison_report", None)
+    st.session_state.pop("comparison_data", None)
+    st.session_state.pop("selected_answer", None)
+    st.session_state.pop("selected_question", None)
+    st.session_state.pop("competitive_analysis_generated", None)
+    st.session_state.pop("assistant_chat_history", None)
+    st.session_state.pop("main_company", None)
 
     if not google_api_key:
         st.error(
@@ -1331,11 +1639,14 @@ if st.button("🔍 Analyze Website"):
 
     elif url:
 
-        with st.spinner("Analyzing website and generating report..."):
+        progress = st.progress(0)
+        status = st.empty()
 
-            try:
+        try:
+                status.info("🔍 Scraping website...")
 
                 summary, contact_info, website_content, trust_flags = summarize(url)
+                progress.progress(40)
 
                 st.session_state["trust_flags"] = trust_flags
 
@@ -1345,20 +1656,24 @@ if st.button("🔍 Analyze Website"):
                 contact_info,
                 trust_flags
                 )
-
                 st.session_state["trust_data"] = trust_data
 
+                st.session_state["main_company"] = {
+
+                "url": url,
+                "summary": summary,
+                "trust_score": trust_data["score"],
+                "domain_info": trust_data["domain_info"]
+}
+
+                
+                status.info("📚 Building knowledge pack...")
                 knowledge_pack = generate_knowledge_pack(website_content)
+                progress.progress(80)
 
-                risk_assessment = generate_risk_assessment(
-                    summary,
-                    trust_data,
-                    website_content
-                )
+                status.info("✅ Summary generated")
+                progress.progress(100)
 
-                st.session_state[
-                    "risk_assessment"
-                ] = risk_assessment
 
                 st.session_state["raw_website_content"] = website_content
 
@@ -1370,14 +1685,14 @@ if st.button("🔍 Analyze Website"):
 
                 st.session_state["analysis_complete"] = True
 
-            except Exception as e:
+        except Exception as e:
 
                 if "429" in str(e):
                     st.error(
                         "Daily Gemini API quota exceeded. Please try again later."
                     )
                 else:
-                    st.error(f"An error occurred: {e}")
+                    st.error(f"An error occurred: {e}")       
 
     else:
         st.error("Please enter a valid URL.")
@@ -1439,15 +1754,16 @@ Social Links:
 {socials}
 """
 
-    pdf_file = create_pdf(summary, contact_info)
+    pdf_file = create_pdf(summary, contact_info, url)
 
     st.divider()
 
-    tab1, tab2, tab3 = st.tabs(
+    tab1, tab2, tab3, tab4 = st.tabs(
         [
             "📊 Analysis Report",
             "📞 Contact Information",
-            "🛡️ AI Risk Assessment"
+            "🛡️ AI Risk Assessment",
+            "🏆 Competitor Analysis"
         ]
     )
 
@@ -1480,56 +1796,132 @@ Social Links:
 
         st.divider()
 
-        st.subheader("💡 Ask AI About This Website")
+        with st.sidebar:
+            st.markdown(
+                """
+            <div style="
+            display:flex;
+            align-items:center;
+            gap:12px;
+            margin-bottom:10px;
+            ">
 
-        suggestions = [
-            "Who are the likely competitors?",
-            "What growth opportunities exist?",
-            "What business risks can be identified?",
-            "Give me SWOT Analysis for this website",
-            "Summarize this company for an investor.",
-            "What products and services generate revenue?"
-        ]
+            <div style="font-size:36px;">
+            🤖
+            </div>
 
-        for i, q in enumerate(suggestions):
+            <div>
 
-            if st.button(q, key=f"suggestion_{i}"):
+            <div style="
+            font-size:24px;
+            font-weight:700;
+            ">
+            Smart Assistant
+            </div>
 
-                answer = chat_with_website(q)
+            <div style="
+            color:#6b7280;
+            font-size:14px;
+            ">
+            Ask anything about the business,
+            products, customers, competitors,
+            growth opportunities, risks,
+            leadership and trustworthiness.
+            </div>
 
-                st.session_state["selected_answer"] = answer
-                st.session_state["selected_question"] = q
+            </div>
 
-        st.divider()
+            </div>
+            """,
+                unsafe_allow_html=True
+            )
 
-        st.subheader("💬 Ask Your Own Question")
+            # Welcome Message
 
-        custom_question = st.text_input(
-            "Ask anything about this website",
-            key="custom_question"
-        )
+            if "assistant_chat_history" not in st.session_state:
 
-        if st.button("Ask AI", key="ask_ai_button"):
+                st.info("""
+            👋 Hi, I am NIA.
+
+            I can help you understand:
+
+            • Business Model
+            • Products & Services
+            • Customers
+            • Leadership
+            • Growth Opportunities
+            • SWOT Analysis
+            • Competitors
+            • Business Risks
+
+            Try asking:
+
+            Who are the target customers?
+            """)
+
+            # Conversation History First
+
+            if "assistant_chat_history" in st.session_state:
+
+                st.divider()
+
+                for item in st.session_state[
+                    "assistant_chat_history"
+                ]:
+
+                    with st.chat_message("user"):
+
+                        st.write(
+                            item["question"]
+                        )
+
+                    with st.chat_message("assistant"):
+
+                        st.markdown(
+                            item["answer"]
+                        )
+
+            # Chat Input at Bottom
+
+            custom_question = st.chat_input(
+                "Ask about SWOT, competitors, customers, growth opportunities, risks..."
+            )
 
             if custom_question:
 
-                answer = chat_with_website(custom_question)
+                answer = intelligence_chat(
+                    custom_question
+                )
 
-                st.session_state["selected_answer"] = answer
-                st.session_state["selected_question"] = custom_question
+                if (
+                    "assistant_chat_history"
+                    not in st.session_state
+                ):
 
-        if "selected_answer" in st.session_state:
+                    st.session_state[
+                        "assistant_chat_history"
+                    ] = []
 
-            st.divider()
+                st.session_state[
+                    "assistant_chat_history"
+                ].append({
 
-            st.markdown(
-                f"### ❓ {st.session_state['selected_question']}"
-            )
+                    "question": custom_question,
 
-            st.write(
-                st.session_state["selected_answer"]
-            )
+                    "answer": answer
+                })
 
+                st.rerun()
+
+            # Auto Scroll
+
+            st.markdown("""
+            <script>
+            window.scrollTo(0, document.body.scrollHeight);
+            </script>
+            """, unsafe_allow_html=True)
+        
+            
     # =====================
     # TAB 2
     # =====================
@@ -1564,6 +1956,37 @@ Social Links:
     # TAB 3
     # ===================== 
     with tab3:
+
+        if not st.session_state.get(
+            "risk_generated",
+            False
+        ):
+
+            if st.button(
+                "🚨 Generate Risk Assessment"
+            ):
+
+                with st.spinner(
+                    "Generating risk assessment..."
+                ):
+
+                    risk_assessment = generate_risk_assessment(
+                        st.session_state["summary"],
+                        st.session_state["trust_data"],
+                        st.session_state["raw_website_content"]
+                    )
+
+                    st.session_state[
+                        "risk_assessment"
+                    ] = risk_assessment
+
+                    st.session_state[
+                        "risk_generated"
+                    ] = True
+
+                st.rerun()
+
+            st.stop()
 
         trust = st.session_state["trust_data"]
 
@@ -1699,32 +2122,283 @@ Social Links:
              
         st.divider()
 
+        st.divider()
+
         st.subheader(
             "🚨 AI Risk Assessment"
         )
 
-        score = trust["score"]
-        print("TRUST SCORE: ", score)
+        st.markdown(
+            st.session_state[
+                "risk_assessment"
+            ]
+        )
 
-        if score >= 80:
 
-            st.success(
-                "🟢 Low Risk Website"
+    # ==========================
+    # Tab 4
+    # ==========================
+    with tab4:
+
+        st.subheader("🏆 Competitor Analysis")
+
+        # ==========================
+        # STEP 1 - DISCOVER
+        # ==========================
+
+        if not st.session_state.get(
+            "competitors_generated",
+            False
+        ):
+
+            if st.button("🔍 Discover Competitors"):
+
+                with st.spinner(
+                    "Finding competitors..."
+                ):
+
+                    competitors = discover_competitors(
+                        st.session_state["knowledge_pack"]
+                    )
+
+                    st.session_state[
+                        "competitors"
+                    ] = competitors
+
+                    st.session_state[
+                        "competitors_generated"
+                    ] = True
+
+                    st.rerun()
+
+        # ==========================
+        # STEP 2 - SHOW COMPETITORS
+        # ==========================
+
+        if "competitors" in st.session_state:
+
+            competitors = st.session_state[
+                "competitors"
+            ]
+
+            selected_competitors = []
+
+            for comp in competitors:
+
+                st.markdown(
+                    f"""
+    **{comp['name']}**
+
+    🌐 {comp['website']}
+
+    {comp['reason']}
+    """
+                )
+
+                if st.checkbox(
+                    f"Select {comp['name']}",
+                    key=f"select_{comp['name']}"
+                ):
+                    selected_competitors.append(comp)
+
+                st.divider()
+
+            custom_competitors = st.text_area(
+                "Add Competitor Websites (one per line)",
+                height=120
             )
 
-        elif score >= 60:
+            # ==========================
+            # SAVE COMPETITORS
+            # ==========================
 
-            st.warning(
-                "🟡 Medium Risk Website"
+            if st.button("💾 Save Competitors"):
+
+                final_competitors = (
+                    selected_competitors.copy()
+                )
+
+                custom_urls = [
+
+                    x.strip()
+
+                    for x in custom_competitors.split("\n")
+
+                    if x.strip()
+                ]
+
+                for custom_url in custom_urls:
+
+                    domain = urlparse(
+                        custom_url
+                    ).netloc
+
+                    if not domain:
+                        domain = custom_url
+
+                    domain = domain.replace(
+                        "www.",
+                        ""
+                    )
+
+                    final_competitors.append({
+
+                        "name": domain,
+
+                        "website": custom_url,
+
+                        "reason": "User Added"
+                    })
+
+                st.session_state[
+                    "selected_competitors"
+                ] = final_competitors
+
+                st.success(
+                    "Competitors saved."
+                )
+
+                st.rerun()
+
+        # ==========================
+        # SHOW SAVED COMPETITORS
+        # ==========================
+
+        if "selected_competitors" in st.session_state:
+
+            st.subheader(
+                "📌 Selected Competitors"
             )
 
-        else:
+            for comp in st.session_state[
+                "selected_competitors"
+            ]:
 
-            st.error(
-                "🔴 High Risk Website"
+                if comp["reason"] == "User Added":
+
+                    st.markdown(
+                        f"""
+    <div style="
+    padding:12px;
+    border-radius:8px;
+    background:#eef4ff;
+    ">
+
+    🏢 <b>{comp['name']}</b><br>
+
+    <span style="
+    font-size:12px;
+    color:gray;
+    ">
+    User Added
+    </span>
+
+    </div>
+    """,
+                        unsafe_allow_html=True
+                    )
+
+                else:
+
+                    st.success(
+                        f"🏢 {comp['name']}"
+                    )
+
+        # ==========================
+        # STEP 3 - GENERATE ANALYSIS
+        # ==========================
+
+        if (
+            "selected_competitors"
+            in st.session_state
+            and
+            not st.session_state.get(
+                "competitive_analysis_generated",
+                False
             )
-        
-        risk_text = st.session_state[
-        "risk_assessment"]
+        ):
 
-        st.markdown(risk_text)
+            if st.button(
+                "🚀 Generate Competitive Analysis"
+            ):
+
+                selected = st.session_state[
+                    "selected_competitors"
+                ]
+
+                comparison_data = []
+
+                with st.spinner(
+                    "Analyzing competitors..."
+                ):
+
+                    selected = selected[:3]
+
+                    for comp in selected:
+
+                        competitor_result = (
+                            analyze_competitor(
+                                comp["website"]
+                            )
+                        )
+
+                        comparison_data.append(
+                            competitor_result
+                        )
+
+                    if (
+                        "main_company"
+                        not in st.session_state
+                    ):
+
+                        st.error(
+                            "Please analyze a website first."
+                        )
+
+                        st.stop()
+
+                    comparison_data.insert(
+                        0,
+                        st.session_state[
+                            "main_company"
+                        ]
+                    )
+
+                    st.session_state[
+                        "comparison_data"
+                    ] = comparison_data
+
+                    comparison_report = (
+                        generate_competitive_analysis(
+                            comparison_data
+                        )
+                    )
+
+                    st.session_state[
+                        "comparison_report"
+                    ] = comparison_report
+
+                    st.session_state[
+                        "competitive_analysis_generated"
+                    ] = True
+
+                    st.rerun()
+
+        # ==========================
+        # STEP 4 - SHOW REPORT
+        # ==========================
+
+        if "comparison_report" in st.session_state:
+
+            st.divider()
+
+            st.subheader(
+                "🧠 AI Competitive Analysis"
+            )
+
+            st.markdown(
+                st.session_state[
+                    "comparison_report"
+                ]
+            )  
+
