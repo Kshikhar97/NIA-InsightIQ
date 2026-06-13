@@ -1,188 +1,204 @@
-# 🤖 AI Website Intelligence Agent
+# 🎯 NIA InsightIQ
 
-Transform any website into actionable business intelligence.
+Transform Any Website into Executive-Ready Business Intelligence
 
-AI Website Intelligence Agent analyzes company websites, extracts key business information, evaluates trustworthiness, discovers competitors, performs market comparisons, and provides an interactive intelligence assistant for deeper exploration.
+NIA InsightIQ is an AI-powered Business Intelligence Platform that converts publicly available company websites into actionable business insights. It helps analysts, consultants, founders, investors, recruiters, and business leaders quickly understand companies without manually researching multiple sources.
 
 ---
 
 ## 🚀 Features
 
-### 📊 Website Intelligence Analysis
+### 📊 Business Intelligence Summary
 
-Generate a structured business report from any website:
+Generate a comprehensive company overview from any website, including:
 
-* Website Type Detection
-* Industry Identification
-* Business Purpose Analysis
-* Target Audience Identification
-* Products & Services Extraction
-* Key Features & Differentiators
-* Business Insights
-* Executive Summary
+* Business model
+* Products & services
+* Target customers
+* Industry classification
+* Value proposition
+* Strategic positioning
 
 ---
 
-### 📞 Contact Intelligence
+### 🏢 Company Profile Extraction
 
 Automatically extract:
 
-* Business Emails
-* Phone Numbers
-* Social Media Profiles
-* Contact Pages
-
-No manual research required.
-
----
-
-### 🛡️ Trust & Risk Assessment
-
-Evaluate website credibility using:
-
-* HTTPS Verification
-* Domain Age Analysis
-* WHOIS Information
-* Contact Availability
-* Privacy Policy Detection
-* Terms & Conditions Detection
-* About Us Presence
-* Leadership Information
-* Careers & Locations Pages
-
-Outputs:
-
-* Trust Score (0–100)
-* Trust Signals
-* Potential Risks
-* AI-Powered Risk Assessment
+* Business contact information
+* Emails
+* Phone numbers
+* Social media links
+* Geographic presence
+* Headquarters
+* Office locations
+* Countries served
 
 ---
 
-### 🏆 Competitor Intelligence
+### 🛡️ Trust Analysis
 
-Discover and analyze competitors automatically.
+Evaluate organizational credibility using:
 
-Features:
+* Domain age analysis
+* Corporate trust indicators
+* Leadership visibility
+* Careers presence
+* Sustainability disclosures
+* Transparency signals
 
-* AI Competitor Discovery
-* Competitor Selection
-* Market Comparison
-* Competitive Advantages
-* Weakness Analysis
-* Market Positioning
-* Best Overall Competitor Recommendation
-
----
-
-### 🤖 Smart Intelligence Assistant
-
-Interactive AI assistant capable of answering questions about:
-
-* Leadership
-* Products & Services
-* Customers
-* Competitors
-* Growth Opportunities
-* SWOT Analysis
-* Business Model
-* Industry
-* Investor Summary
-* Risks & Trustworthiness
-
-Maintains conversation history for continuous exploration.
+Provides a quantitative Trust Score for every analyzed company.
 
 ---
 
-### 📄 Export Reports
+### 🚨 Risk Assessment
 
-Download:
+AI-generated business risk evaluation covering:
 
-* TXT Reports
-* Professional PDF Reports
+* Operational risks
+* Market risks
+* Trust concerns
+* Growth constraints
+* Competitive vulnerabilities
 
 ---
 
-## 🏗️ Tech Stack
+### ⚔️ Competitive Intelligence
+
+Discover and benchmark competitors automatically.
+
+Features include:
+
+* Competitor discovery
+* Competitor website analysis
+* Market positioning comparison
+* Strengths & weaknesses evaluation
+* Competitive landscape analysis
+
+---
+
+### 🧠 NIA AI Copilot
+
+Interactive Business Intelligence Assistant capable of answering:
+
+* SWOT analysis requests
+* Competitor questions
+* Customer insights
+* Growth opportunities
+* Market positioning
+* Strategic recommendations
+
+---
+
+## 🛠 Technology Stack
 
 ### Frontend
 
 * Streamlit
 
-### AI Models
+### AI & Intelligence
 
-* Google Gemini 2.5 Flash
-* Google Gemini 2.5 Flash Lite
+* Google Gemini
+* Prompt Engineering
+* Retrieval-Based Business Analysis
 
-### Data Extraction
+### Backend
 
-* BeautifulSoup4
+* Python
+
+### Data Processing
+
+* BeautifulSoup
 * Requests
-
-### Business Intelligence
-
-* WHOIS Domain Analysis
-* Custom Trust Scoring Engine
+* Custom Extraction Pipelines
 
 ### Reporting
 
-* ReportLab PDF Generation
+* PDF Export
+* TXT Export
 
 ---
 
-## 🔍 Example Workflow
+## 📷 Example Workflow
 
-1. Enter a website URL
-2. Generate Website Intelligence Report
-3. Review Contact Information
-4. Generate Risk Assessment
-5. Discover Competitors
-6. Run Competitive Analysis
-7. Ask Questions to the Intelligence Assistant
-8. Export Results as PDF or TXT
+1. Enter a company website
+2. Generate business intelligence report
+3. Review company profile
+4. Analyze trust and risks
+5. Discover competitors
+6. Generate competitive analysis
+7. Ask strategic questions using NIA Copilot
 
 ---
 
-## 💡 Use Cases
+## 🎯 Use Cases
 
-### Sales Teams
+### Business Analysts
 
-Understand prospects before meetings.
-
-### Investors
-
-Perform quick company due diligence.
-
-### Market Researchers
-
-Analyze competitors and industry positioning.
+Quick company research and competitive benchmarking.
 
 ### Consultants
 
-Generate business intelligence reports faster.
+Rapid business intelligence gathering.
 
-### Entrepreneurs
+### Investors
 
-Evaluate partners, vendors, and competitors.
+Initial company screening and trust evaluation.
 
----
+### Recruiters
 
-## Future Enhancements
+Understand organizations before outreach.
 
-* Multi-Company Intelligence Chat
-* Historical Report Comparison
-* Dashboard Analytics
-* Saved Projects & Workspace
-* Industry Benchmarking
-* Executive Presentation Export
+### Founders
 
----
+Monitor competitors and identify market opportunities.
 
-## Author
+### Students
 
-Kumar Shikhar
-
-Built as an AI-powered Business Intelligence and Market Research Platform using Streamlit, Gemini, BeautifulSoup, and Python.
+Learn strategic analysis and business research techniques.
 
 ---
 
+## 🔮 Future Enhancements
+
+* Industry benchmarking
+* Financial signal detection
+* News intelligence integration
+* CRM integrations
+* Multi-company portfolio analysis
+* AI-generated executive presentations
+* Investor readiness scoring
+
+---
+
+## Installation
+
+```bash
+git clone https://github.com/your-username/NIA-InsightIQ.git
+
+cd NIA-InsightIQ
+
+pip install -r requirements.txt
+
+streamlit run app.py
+```
+
+---
+
+## Environment Variables
+
+Create a `.env` file:
+
+```env
+GEMINI_API_KEY=your_api_key
+```
+
+---
+
+## License
+
+MIT License
+
+---
+
+Built with ❤️ using Streamlit and Gemini AI.
