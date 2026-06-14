@@ -14,8 +14,12 @@ from ai.gemini_client import call_gemini_with_fallback
 
 from ai.prompts import (system_prompt, user_prompt_prefix, knowledge_pack_prompt)
 
+import streamlit as st
 
-def summarize(url: str) -> str:
+
+#def summarize(url: str) -> str:
+
+def summarize(url):
     website, contact_info, trust_flags = \
         fetch_website_and_product_pages(url)
     response = call_gemini_with_fallback([

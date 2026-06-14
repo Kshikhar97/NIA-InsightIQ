@@ -12,81 +12,96 @@ from ai.gemini_client import call_gemini_with_fallback
 def extract_business_locations(website_content):
 
     prompt = f"""
-You are a business intelligence analyst.
+You are a business intelligence analyst specializing in corporate geographic footprint analysis.
 
-Extract all geographic presence information about the company.
-
-Include:
-
-# Headquarters
-
-# Office Locations
-
-# Global Offices
-
-# Delivery Centers
-
-# Branch Locations
-
-# Countries Served
-
-# Regions Served
-
-# Global Presence
-
-Rules:
-
-- Extract only real company locations.
-- Ignore IP addresses.
-- Ignore browser addresses.
-- Ignore privacy policies.
-- Ignore cookie policies.
-- Ignore legal disclaimers.
-- Ignore email addresses.
-- Ignore URLs.
-- Ignore mailing list addresses.
-
-If exact street addresses are unavailable,
-extract cities, states, countries, regions,
-office names or geographic presence.
-
-Format exactly as:
+Your task is to identify and extract the company's physical presence and operating regions from the website content.
 
 Extract:
 
+1. Headquarters
+2. Office Locations
+3. Branch Locations
+4. Delivery Centers
+5. Global Offices
+6. Countries Served
+7. Regions Served
+8. Global Presence
+
+Important Rules:
+
+* Extract only real company locations.
+* Ignore IP addresses.
+* Ignore URLs.
+* Ignore email addresses.
+* Ignore privacy policies.
+* Ignore cookie notices.
+* Ignore legal disclaimers.
+* Ignore postal addresses unrelated to company operations.
+* Ignore customer addresses and user-submitted addresses.
+
+If a precise address is unavailable, provide the city, state, country, office name, region, or geographic presence mentioned.
+
+Return STRICT markdown.
+
+Format exactly like this:
+
 ## Headquarters
+
+* Chennai, India
+
 ## Offices
+
+* Bangalore, India
+* Mumbai, India
+
 ## Countries Served
 
-Rules:
+* India
+* Nepal
+* Sri Lanka
 
-If exact address unavailable:
+Rules for Output:
 
-Provide:
+* Use bullet points only.
 
-Office Name
-Country
+* Do not write paragraphs.
+
+* Do not repeat company names.
+
+* Do not repeat country names multiple times.
+
+* Remove duplicate locations.
+
+* Only include sections where information exists.
+
+* Do not create empty sections.
+
+* If no geographic information is found anywhere, return exactly:
+
+* No business locations identified.
 
 Example:
 
-Headquarters:
-Acme Corp - California, USA
+## Headquarters
 
-Offices:
-Acme India - Bangalore, India
-Acme UK - London, UK
+* California, USA
 
-Countries Served:
-USA
-India
-UK
+## Offices
 
-Never return empty sections.
+* Bangalore, India
+* London, United Kingdom
+
+## Countries Served
+
+* India
+* United Kingdom
+* United States
 
 Website Content:
 
 {website_content[:15000]}
 """
+
     
     response = call_gemini_with_fallback(
     [

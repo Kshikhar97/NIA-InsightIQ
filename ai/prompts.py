@@ -110,21 +110,25 @@ If this is a blog, news, educational, documentation, or content-focused website,
 Provide a concise summary in 5-10 bullet points.
 
 # Analysis Confidence
-High / Medium / Low
 
-Explain briefly how much information was available on the website.
+Format exactly:
+
+Confidence Level: High
+
+Reason:
+<one concise sentence>
 
 Important:
+
 - Be factual and avoid assumptions.
-- Clearly indicate when information is not available.
+- Base analysis only on the provided website content.
 - Use clean markdown formatting.
-- Base the analysis only on the provided website content.
-- Use markdown headings exactly as provided.
-- Do not skip any section.
+- Use the section headings exactly as specified.
+- Do not repeat sections.
+- Do not generate duplicate content.
 - If information is unavailable, write "Not Found".
-- Only include sections that contain meaningful information.
-- Do not create empty sections.
-- Do not display sections that are not relevant to the website type.
+- Only include sections relevant to the website type.
+- Generate each section exactly once.
 
 Website Content:
 
@@ -327,9 +331,23 @@ Briefly explain:
 
 # SWOT Comparison Matrix
 
-Create a markdown table:
+IMPORTANT:
 
-| Company | Strengths | Weaknesses | Opportunities | Threats |
+Each SWOT cell MUST contain a single sentence.
+
+Maximum 15 words per cell.
+
+Do NOT use:
+- Bullet points
+- Line breaks
+- Numbered lists
+
+Every SWOT cell must be one concise sentence only.
+
+Example:
+
+| Company | Strengths |
+| Renault | Strong SUV portfolio and nationwide dealer network |
 
 Keep entries concise.
 

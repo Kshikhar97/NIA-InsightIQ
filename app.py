@@ -21,9 +21,9 @@ from urllib.parse import urlparse
 
 from ai.location_extractor import extract_business_locations
 
-
 from utils.text_parser import extract_section
 
+from ai.azure_analysis import analyze_with_azure
 
 
 
@@ -417,7 +417,7 @@ font-weight:700;
 margin-bottom:2px;
 color:#111827;
 ">
-Trust Analysis
+Trust Score
 </div>
 
 <div style="
@@ -470,7 +470,7 @@ font-weight:700;
 margin-bottom:2px;
 color:#111827;
 ">
-Competitive Intel
+Competitive Benchmarking
 </div>
 
 <div style="
@@ -523,7 +523,7 @@ font-weight:700;
 margin-bottom:2px;
 color:#111827;
 ">
-AI Copilot
+Strategic Advisor
 </div>
 
 <div style="
@@ -576,7 +576,7 @@ font-weight:700;
 margin-bottom:2px;
 color:#111827;
 ">
-Risk Assessment
+Risk Intelligence
 </div>
 
 <div style="
@@ -630,76 +630,75 @@ if st.button(" Analyze Website"):
 
     elif url:
 
-        progress = st.progress(0)
-        status = st.empty()
+        with st.spinner("🧠 Running AI analysis..."):
+            status = st.empty()
 
-        try:
-                status.info("🔍 Scraping website...")
+            try:
+                    status.info("🔍 Analyzing website...")
+                    summary, contact_info, website_content, trust_flags = summarize(url)
 
-                summary, contact_info, website_content, trust_flags = summarize(url)
-                progress.progress(40)
+                    st.session_state["trust_flags"] = trust_flags
 
-                st.session_state["trust_flags"] = trust_flags
-
-                trust_data = calculate_trust_score(
-                url,
-                website_content,
-                contact_info,
-                trust_flags
-                )
-                st.session_state["trust_data"] = trust_data
-
-                
-                status.info("📚 Building knowledge pack...")
-                knowledge_pack = generate_knowledge_pack(website_content)
-
-                st.session_state["main_company"] = {
-
-                "url": url,
-                "summary": summary,
-                "trust_score": trust_data["score"],
-                "domain_info": trust_data["domain_info"]}
-
-                company_name = extract_section(
-                knowledge_pack,
-                "Company Name"
-            )
-
-                industry = extract_section(
-                    knowledge_pack,
-                    "Industry"
-                )
-
-                business_locations = extract_business_locations(website_content)
-
-                st.session_state["business_locations"] = (business_locations)
-
-                progress.progress(80)
-
-                status.info("✅ Summary generated")
-
-                progress.progress(100)
-
-
-                st.session_state["raw_website_content"] = website_content
-
-                st.session_state["summary"] = summary
-
-                st.session_state["knowledge_pack"] = knowledge_pack
-
-                st.session_state["contact_info"] = contact_info
-
-                st.session_state["analysis_complete"] = True
-
-        except Exception as e:
-
-                if "429" in str(e):
-                    st.error(
-                        "Daily Gemini API quota exceeded. Please try again later."
+                    trust_data = calculate_trust_score(
+                    url,
+                    website_content,
+                    contact_info,
+                    trust_flags
                     )
-                else:
-                    st.error(f"An error occurred: {e}")  
-                         
+                    st.session_state["trust_data"] = trust_data
+
+                    status.info("📊 Generating executive report...")
+ 
+                    knowledge_pack = generate_knowledge_pack(website_content)
+
+                    company_name = extract_section(knowledge_pack, "Company Name")
+
+                    industry = extract_section(knowledge_pack, "Industry")
+
+                    confidence = extract_section(summary, "Analysis Confidence")
+
+                    azure_result = analyze_with_azure(knowledge_pack)
+                    st.session_state["azure_result"] = azure_result
+
+                    st.session_state["main_company"] = {
+
+                    "url": url,
+                    "summary": summary,
+                    "trust_score": trust_data["score"],
+                    "domain_info": trust_data["domain_info"],
+                    "company_name": company_name,
+                    "industry": industry,
+                    "Analysis Confidence" : confidence,
+                    "azure_sentiment": azure_result["sentiment"]
+                    }
+
+                    status.info("🌍 Extracting business presence...")
+
+                    business_locations = extract_business_locations(website_content)
+
+                    status.success("✅ Report ready")
+
+                    st.session_state["business_locations"] = (business_locations)
+
+                    st.session_state["raw_website_content"] = website_content
+
+                    st.session_state["summary"] = summary
+
+                    st.session_state["knowledge_pack"] = knowledge_pack
+
+                    st.session_state["contact_info"] = contact_info
+
+                    st.session_state["analysis_complete"] = True
+
+            except Exception as e:
+
+                    if "429" in str(e):
+                        st.error(
+                            "Daily Gemini API quota exceeded. Please try again later."
+                        )
+                    else:
+                        st.error(f"An error occurred: {e}")  
+                            
 
     else:
         st.error("Please enter a valid URL.")
@@ -771,6 +770,7 @@ Social Links:
     tabs = [
     "📊 Business Intelligence",
     "🏢 Company Profile",
+    "☁️ Azure Business Signals",
     "🛡️ Trust & Risk",
     "⚔️ Competitive Intelligence"
 ]
@@ -778,11 +778,12 @@ Social Links:
 
 
     selected_tab = st.radio(
-        "",
-        tabs,
-        horizontal=True,
-        index=st.session_state["main_tab"]
-    )
+    "",
+    tabs,
+    horizontal=True,
+    key="main_tabs_radio"
+    )   
+
 
     st.session_state["main_tab"] = tabs.index(selected_tab)
 
@@ -926,13 +927,14 @@ Social Links:
 
     elif selected_tab == "🏢 Company Profile":
 
-        st.subheader("Emails")
-
         if contact_info["emails"]:
+
             for email in contact_info["emails"]:
-                st.info(email)
+                st.info(f"📧 {email}")
+
         else:
             st.warning("No emails found.")
+
 
         st.subheader("Phone Numbers")
 
@@ -965,10 +967,6 @@ Social Links:
                 flags=re.MULTILINE
             ).strip()
 
-            locations = locations.replace(
-                "Not Found",
-                "No business locations could be identified from the website."
-            )
 
             locations = locations.replace(
                 "## Offices",
@@ -988,10 +986,214 @@ Social Links:
 
         else:
 
-            st.warning("No business locations found.")     
+            st.warning("No business locations found.")  
+
+
 
     # =====================
     # TAB 3
+    # =====================   
+    elif selected_tab == "☁️ Azure Business Signals":
+
+        azure = st.session_state.get("azure_result")
+
+        if not azure:
+
+            st.warning(
+                "Azure AI analysis not available."
+            )
+
+        else:
+
+            st.subheader(
+                "☁️ Microsoft Azure AI Insights"
+            )
+
+            st.caption(
+                "Powered by Azure AI Language Services"
+            )
+
+            signal_count = len(azure["key_phrases"])
+
+            signal_strength = (
+                "High" if signal_count > 8
+                else "Medium" if signal_count > 4
+                else "Low"
+            )
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+
+                st.markdown(f"""
+                <div style="
+                padding:18px;
+                border-radius:16px;
+                background:linear-gradient(
+                135deg,
+                rgba(59,130,246,0.12),
+                rgba(59,130,246,0.04)
+                );
+                border:1px solid rgba(59,130,246,0.15);
+                ">
+
+                <h4>😊 Market Sentiment</h4>
+
+                <h2>{azure['sentiment'].title()}</h2>
+
+                <small>
+                Overall business perception detected by Azure AI
+                </small>
+
+                </div>
+                """, unsafe_allow_html=True)
+
+            with col2:
+
+                st.markdown(f"""
+                <div style="
+                padding:18px;
+                border-radius:16px;
+                background:linear-gradient(
+                135deg,
+                rgba(16,185,129,0.12),
+                rgba(16,185,129,0.04)
+                );
+                border:1px solid rgba(16,185,129,0.15);
+                ">
+
+                <h4>📈 Business Signals</h4>
+
+                <h2>{signal_count}</h2>
+
+                <small>
+                Strategic business indicators identified
+                </small>
+
+                </div>
+                """, unsafe_allow_html=True)
+
+            st.markdown("<br>", unsafe_allow_html=True)
+
+            col3, col4 = st.columns(2)
+
+            with col3:
+
+                st.markdown(f"""
+                <div style="
+                padding:18px;
+                border-radius:16px;
+                background:linear-gradient(
+                135deg,
+                rgba(245,158,11,0.12),
+                rgba(245,158,11,0.04)
+                );
+                border:1px solid rgba(245,158,11,0.15);
+                ">
+
+                <h4>🚀 Growth Signals</h4>
+
+                <h2>{min(signal_count,10)}/10</h2>
+
+                <small>
+                Innovation and expansion indicators
+                </small>
+
+                </div>
+                """, unsafe_allow_html=True)
+
+            with col4:
+
+                st.markdown(f"""
+                <div style="
+                padding:18px;
+                border-radius:16px;
+                background:linear-gradient(
+                135deg,
+                rgba(124,58,237,0.12),
+                rgba(124,58,237,0.04)
+                );
+                border:1px solid rgba(124,58,237,0.15);
+                ">
+
+                <h4>🛡 Signal Strength</h4>
+
+                <h2>{signal_strength}</h2>
+
+                <small>
+                Confidence level of extracted signals
+                </small>
+
+                </div>
+                """, unsafe_allow_html=True)
+
+
+            st.divider()
+
+            st.markdown(
+            f"""
+            <div style="
+            padding:20px;
+            border-radius:14px;
+            background:linear-gradient(
+            135deg,
+            rgba(59,130,246,0.08),
+            rgba(124,58,237,0.08)
+            );
+            border:1px solid rgba(59,130,246,0.15);
+            margin-bottom:20px;
+            ">
+
+            <h4>☁️ Azure Business Signal Assessment</h4>
+
+            Azure AI detected a
+            <b>{azure['sentiment'].lower()}</b>
+            business sentiment and identified
+            <b>{len(azure['key_phrases'])}</b>
+            market signals related to products,
+            customer engagement, digital presence,
+            competitive positioning and business operations.
+
+            </div>
+            """,
+            unsafe_allow_html=True
+)
+
+            # Topics
+
+            st.subheader(
+                "🏷️ Top Business Signals"
+            )
+            
+            if azure["key_phrases"]:
+
+                for topic in azure["key_phrases"][:5]:
+                    st.markdown(
+                        f"""
+                        <div style="
+                        padding:10px 14px;
+                        margin-bottom:8px;
+                        border-radius:10px;
+                        background:#EEF4FF;
+                        border-left:4px solid #2563EB;
+                        ">
+                        {topic}
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                        )
+            else:
+                st.info(
+                    "No significant business signals detected."
+                )
+
+            st.divider()
+
+
+
+
+    # =====================
+    # TAB 4
     # ===================== 
     elif selected_tab == "🛡️ Trust & Risk":
 
@@ -1171,7 +1373,7 @@ Social Links:
 
 
     # ==========================
-    # Tab 4
+    # Tab 5
     # ==========================
     elif selected_tab == "⚔️ Competitive Intelligence":
 

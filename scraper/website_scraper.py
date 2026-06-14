@@ -24,10 +24,13 @@ from scraper.contact_extractor import (extract_contact_info)
 
 from utils.config import HEADERS
 
+import streamlit as st
 
 
 # To fetch data from the website
-def fetch_website_and_product_pages(url: str):
+#def fetch_website_and_product_pages(url: str):
+
+def fetch_website_and_product_pages(url):
 
     session = requests.Session()
     session.headers.update(HEADERS)

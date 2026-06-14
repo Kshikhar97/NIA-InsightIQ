@@ -1,177 +1,337 @@
 # 🎯 NIA InsightIQ
 
-Transform Any Website into Executive-Ready Business Intelligence
+### Transform Any Website into Executive-Ready Business Intelligence
 
-NIA InsightIQ is an AI-powered Business Intelligence Platform that converts publicly available company websites into actionable business insights. It helps analysts, consultants, founders, investors, recruiters, and business leaders quickly understand companies without manually researching multiple sources.
+NIA InsightIQ is an AI-powered Business Intelligence Platform that transforms publicly available company websites into actionable business insights, competitive intelligence, trust assessments, and strategic recommendations.
 
----
-
-## 🚀 Features
-
-### 📊 Business Intelligence Summary
-
-Generate a comprehensive company overview from any website, including:
-
-* Business model
-* Products & services
-* Target customers
-* Industry classification
-* Value proposition
-* Strategic positioning
+Designed for analysts, consultants, investors, recruiters, founders, and business leaders, NIA InsightIQ eliminates hours of manual research by automatically generating executive-ready reports from any company website.
 
 ---
 
-### 🏢 Company Profile Extraction
+# 🚀 Problem Statement
+
+Business research is often fragmented across company websites, social media profiles, competitor portals, public records, and corporate disclosures.
+
+Professionals spend significant time gathering, validating, and analyzing information before making strategic decisions.
+
+NIA InsightIQ automates this process by converting company websites into comprehensive business intelligence reports within minutes.
+
+---
+
+# 💡 Solution
+
+NIA InsightIQ combines:
+
+- Web Intelligence
+- AI-Powered Analysis
+- Trust Assessment
+- Risk Evaluation
+- Competitive Intelligence
+- Azure AI Language Services
+- Interactive AI Copilot
+
+into a single unified platform.
+
+Users simply enter a website URL and receive a complete business intelligence report without requiring manual research.
+
+---
+
+# ✨ Core Features
+
+## 📊 Business Intelligence Analysis
+
+Generate a comprehensive executive summary including:
+
+- Company Overview
+- Business Model
+- Industry Classification
+- Products & Services
+- Target Customers
+- Value Proposition
+- Strategic Positioning
+- Competitive Advantages
+
+---
+
+## 🏢 Company Profile Extraction
 
 Automatically extract:
 
-* Business contact information
-* Emails
-* Phone numbers
-* Social media links
-* Geographic presence
-* Headquarters
-* Office locations
-* Countries served
+- Email Addresses
+- Phone Numbers
+- Social Media Profiles
+- Geographic Presence
+- Business Locations
+- Headquarters Information
+- Countries Served
 
 ---
 
-### 🛡️ Trust Analysis
+## 🛡️ Trust Analysis Engine
 
 Evaluate organizational credibility using:
 
-* Domain age analysis
-* Corporate trust indicators
-* Leadership visibility
-* Careers presence
-* Sustainability disclosures
-* Transparency signals
+- Domain Age Analysis
+- Contact Availability
+- Leadership Visibility
+- Careers Presence
+- Corporate Transparency
+- Business Location Signals
+- Sustainability & CSR Indicators
 
-Provides a quantitative Trust Score for every analyzed company.
+### Output
 
----
-
-### 🚨 Risk Assessment
-
-AI-generated business risk evaluation covering:
-
-* Operational risks
-* Market risks
-* Trust concerns
-* Growth constraints
-* Competitive vulnerabilities
+- Trust Score (0–100)
+- Trust Signals
+- Risk Indicators
+- Domain Intelligence
 
 ---
 
-### ⚔️ Competitive Intelligence
+## 🚨 AI Risk Assessment
 
-Discover and benchmark competitors automatically.
+Generate executive-level risk analysis covering:
+
+- Operational Risks
+- Trust Concerns
+- Market Risks
+- Growth Constraints
+- Competitive Vulnerabilities
+
+Provides actionable recommendations based on detected business risks.
+
+---
+
+## ⚔️ Competitive Intelligence
+
+Automatically discover and benchmark competitors.
 
 Features include:
 
-* Competitor discovery
-* Competitor website analysis
-* Market positioning comparison
-* Strengths & weaknesses evaluation
-* Competitive landscape analysis
+- Competitor Discovery
+- Competitor Website Analysis
+- Market Positioning Comparison
+- Service Comparison Matrix
+- Trust Comparison Matrix
+- SWOT Comparison Matrix
+- Strategic Recommendations
 
 ---
 
-### 🧠 NIA AI Copilot
+## 🧠 NIA AI Copilot
 
-Interactive Business Intelligence Assistant capable of answering:
+Interactive AI assistant capable of answering:
 
-* SWOT analysis requests
-* Competitor questions
-* Customer insights
-* Growth opportunities
-* Market positioning
-* Strategic recommendations
-
----
-
-## 🛠 Technology Stack
-
-### Frontend
-
-* Streamlit
-
-### AI & Intelligence
-
-* Google Gemini
-* Prompt Engineering
-* Retrieval-Based Business Analysis
-
-### Backend
-
-* Python
-
-### Data Processing
-
-* BeautifulSoup
-* Requests
-* Custom Extraction Pipelines
-
-### Reporting
-
-* PDF Export
-* TXT Export
+- SWOT Analysis Questions
+- Competitor Insights
+- Market Positioning Queries
+- Growth Opportunities
+- Strategic Recommendations
+- Business Model Analysis
 
 ---
 
-## 📷 Example Workflow
+## ☁️ Azure AI Business Signals
 
-1. Enter a company website
-2. Generate business intelligence report
-3. Review company profile
-4. Analyze trust and risks
-5. Discover competitors
-6. Generate competitive analysis
-7. Ask strategic questions using NIA Copilot
+Powered by Microsoft Azure AI Language Services.
+
+Extracts:
+
+- Business Topics
+- Strategic Signals
+- Market Sentiment
+- Industry Intelligence
+
+Provides additional AI-driven context beyond traditional website analysis.
 
 ---
 
-## 🎯 Use Cases
+# 🏗️ Architecture
 
-### Business Analysts
+```text
+Company Website
+        │
+        ▼
+ Web Scraper Engine
+        │
+        ▼
+ Content Extraction
+        │
+ ┌──────┴─────────┐
+ ▼                ▼
+Gemini AI     Azure AI
+Analysis      Language Services
+ │                │
+ └──────┬─────────┘
+        ▼
+Business Intelligence Engine
+        │
+        ▼
+ ┌─────────────────────────┐
+ │ Executive Summary       │
+ │ Company Profile         │
+ │ Trust Analysis          │
+ │ Risk Assessment         │
+ │ Competitive Analysis    │
+ │ AI Business Signals     │
+ └─────────────────────────┘
+        │
+        ▼
+ Executive Report
+```
 
-Quick company research and competitive benchmarking.
+---
 
-### Consultants
+# 🛠️ Technology Stack
 
-Rapid business intelligence gathering.
+## Frontend
 
-### Investors
+- Streamlit
 
-Initial company screening and trust evaluation.
+## AI & Intelligence
 
-### Recruiters
+- Google Gemini 2.5 Flash
+- Microsoft Azure AI Language Services
+- Prompt Engineering
+- Business Intelligence Frameworks
+
+## Backend
+
+- Python
+
+## Data Processing
+
+- BeautifulSoup
+- Requests
+- Custom Extraction Pipelines
+
+## Reporting
+
+- PDF Export
+- TXT Export
+
+---
+
+# 📈 Example Workflow
+
+### Step 1
+
+Enter a company website URL.
+
+### Step 2
+
+Generate AI-powered business intelligence.
+
+### Step 3
+
+Review:
+
+- Executive Summary
+- Company Profile
+- Trust Analysis
+
+### Step 4
+
+Generate Risk Assessment.
+
+### Step 5
+
+Discover Competitors.
+
+### Step 6
+
+Generate Competitive Intelligence Report.
+
+### Step 7
+
+Ask strategic questions using NIA Copilot.
+
+---
+
+# 🎯 Use Cases
+
+## Business Analysts
+
+Rapid company research and benchmarking.
+
+## Consultants
+
+Accelerate discovery and strategic assessments.
+
+## Investors
+
+Initial due diligence and trust evaluation.
+
+## Recruiters
 
 Understand organizations before outreach.
 
-### Founders
+## Startup Founders
 
-Monitor competitors and identify market opportunities.
+Monitor competitors and identify opportunities.
 
-### Students
+## Market Researchers
 
-Learn strategic analysis and business research techniques.
+Generate structured company intelligence.
 
----
+## Students
 
-## 🔮 Future Enhancements
-
-* Industry benchmarking
-* Financial signal detection
-* News intelligence integration
-* CRM integrations
-* Multi-company portfolio analysis
-* AI-generated executive presentations
-* Investor readiness scoring
+Learn business strategy and competitive analysis.
 
 ---
 
-## Installation
+# 📊 Business Impact
+
+NIA InsightIQ reduces company research time from hours to minutes.
+
+Potential applications include:
+
+- Market Intelligence
+- Competitive Benchmarking
+- Business Research
+- Vendor Evaluation
+- Sales Prospecting
+- Due Diligence
+- Strategic Planning
+
+---
+
+# 🔮 Future Roadmap
+
+Planned enhancements:
+
+- Industry Benchmarking
+- Financial Signal Detection
+- News Intelligence Integration
+- CRM Integration
+- AI Presentation Generator
+- Investor Readiness Score
+- Multi-Company Portfolio Analysis
+- Real-Time Market Monitoring
+
+---
+
+# 📷 Screenshots
+
+### Business Intelligence Dashboard
+
+![Dashboard](images/dashboard.png)
+
+### Microsoft Azure Intergration
+
+![Dashboard](images/sentiments.png)
+
+### Trust & Risk Analysis
+
+![Trust](images/trust.png)
+
+### Competitive Intelligence
+
+![Competitive](images/competitive.png)
+
+---
+
+# ⚙️ Installation
 
 ```bash
 git clone https://github.com/your-username/NIA-InsightIQ.git
@@ -185,20 +345,30 @@ streamlit run app.py
 
 ---
 
-## Environment Variables
+# 🔑 Environment Variables
 
 Create a `.env` file:
 
 ```env
-GEMINI_API_KEY=your_api_key
+GEMINI_API_KEY=your_gemini_key
+
+AZURE_LANGUAGE_KEY=your_azure_key
+
+AZURE_LANGUAGE_ENDPOINT=your_azure_endpoint
 ```
 
 ---
 
-## License
 
-MIT License
+# ❤️ Built With
+
+- Streamlit
+- Google Gemini AI
+- Microsoft Azure AI
+- Python
 
 ---
 
-Built with ❤️ using Streamlit and Gemini AI.
+### NIA InsightIQ
+
+**Transforming websites into actionable business intelligence.**
