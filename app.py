@@ -910,6 +910,7 @@ Social Links:
 
                     answer = intelligence_chat(custom_question)
 
+
                     if "assistant_chat_history" not in st.session_state:
                         st.session_state["assistant_chat_history"] = []
 
